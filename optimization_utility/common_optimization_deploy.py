@@ -22,6 +22,7 @@ from dataclasses import fields, is_dataclass
 from external_libraries.python_numpy_to_cpp.python_numpy.numpy_deploy import NumpyDeploy
 from external_libraries.python_numpy_to_cpp.python_numpy.numpy_deploy import python_to_cpp_types
 from external_libraries.MCAP_python_control.python_control.control_deploy import ControlDeploy
+from optimization_utility.output_utils import move_generated_files
 from external_libraries.MCAP_python_control.python_control.control_deploy import FunctionExtractor
 from external_libraries.python_control_to_cpp.python_control.kalman_filter_deploy import FunctionToCppVisitor
 
@@ -141,7 +142,8 @@ class MinMaxCodeGenerator:
             self,
             data_type,
             variable_name: str,
-            caller_file_name_no_extension: str
+            caller_file_name_no_extension: str,
+            output_dir=None,
     ):
         """
         Generates C++ code for the active set limits and returns
@@ -178,6 +180,7 @@ class MinMaxCodeGenerator:
             globals(),
             locals_map
         )
+        move_generated_files(output_dir, [file_name])
 
         self.file_name_no_extension = file_name.split(".")[0]
 
@@ -274,7 +277,8 @@ def create_sparse_matrix_code(
 def create_and_write_parameter_class_code(
         parameter_object,
         value_type_name: str,
-        file_name_no_extension: str
+        file_name_no_extension: str,
+        output_dir=None,
 ):
     """
     Generates C++ header code for a parameter class based on a Python dataclass instance,
@@ -333,10 +337,11 @@ def create_and_write_parameter_class_code(
     saved_file_name = ControlDeploy.write_to_file(
         code_text, f"{file_name_no_extension}.hpp")
 
+    move_generated_files(output_dir, [saved_file_name])
     return saved_file_name
 
 
-def create_and_write_state_equation_code(function_name: str):
+def create_and_write_state_equation_code(function_name: str, output_dir=None):
     """
     Generates and writes C++ header code for a state equation based on extracted Python functions.
 
@@ -400,10 +405,11 @@ def create_and_write_state_equation_code(function_name: str):
     saved_file_name = ControlDeploy.write_to_file(
         code_text, f"{function_name}.hpp")
 
+    move_generated_files(output_dir, [saved_file_name])
     return saved_file_name
 
 
-def create_and_write_measurement_equation_code(function_name: str):
+def create_and_write_measurement_equation_code(function_name: str, output_dir=None):
     """
     Generates C++ header code for measurement equations based on Python source code and writes it to a file.
 
@@ -468,6 +474,7 @@ def create_and_write_measurement_equation_code(function_name: str):
     saved_file_name = ControlDeploy.write_to_file(
         code_text, f"{function_name}.hpp")
 
+    move_generated_files(output_dir, [saved_file_name])
     return saved_file_name
 
 
@@ -475,6 +482,7 @@ def create_and_write_state_measurement_jacobian_code(
         function_name: str,
         output_type: str,
         type_name: str,
+        output_dir=None,
 ):
     """
     Generates C++ header code for state measurement Jacobian functions from Python source code,
@@ -552,4 +560,5 @@ def create_and_write_state_measurement_jacobian_code(
     saved_file_name = ControlDeploy.write_to_file(
         code_text, f"{function_name}.hpp")
 
+    move_generated_files(output_dir, [saved_file_name])
     return saved_file_name, SparseAvailable_list

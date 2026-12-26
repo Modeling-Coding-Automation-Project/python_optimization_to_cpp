@@ -44,6 +44,7 @@ from external_libraries.MCAP_python_optimization.optimization_utility.optimizati
 from external_libraries.python_numpy_to_cpp.python_numpy.numpy_deploy import NumpyDeploy
 from external_libraries.python_numpy_to_cpp.python_numpy.numpy_deploy import python_to_cpp_types
 from external_libraries.MCAP_python_control.python_control.control_deploy import ControlDeploy
+from optimization_utility.output_utils import move_generated_files
 from external_libraries.MCAP_python_control.python_control.control_deploy import FunctionExtractor
 from external_libraries.python_control_to_cpp.python_control.kalman_filter_deploy import FunctionToCppVisitor
 
@@ -110,7 +111,8 @@ class OptimizationEngine_MatrixUtilityDeploy:
     @staticmethod
     def generate_cpp_code(
         cost_matrices: OptimizationEngine_CostMatrices,
-        file_name: str = None
+        file_name: str = None,
+        output_dir=None,
     ):
         """
         Generates C++ code for deploying PANOC/ALM optimization engine
@@ -488,4 +490,5 @@ class OptimizationEngine_MatrixUtilityDeploy:
 
         deployed_file_names.append(code_file_name_ext)
 
+        move_generated_files(output_dir, deployed_file_names)
         return deployed_file_names

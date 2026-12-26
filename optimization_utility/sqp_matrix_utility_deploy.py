@@ -42,12 +42,14 @@ from external_libraries.python_numpy_to_cpp.python_numpy.numpy_deploy import pyt
 from external_libraries.MCAP_python_control.python_control.control_deploy import ControlDeploy
 from external_libraries.MCAP_python_control.python_control.control_deploy import FunctionExtractor
 from external_libraries.python_control_to_cpp.python_control.kalman_filter_deploy import FunctionToCppVisitor
+from optimization_utility.output_utils import move_generated_files
 
 
 def create_and_write_state_measurement_hessian_code(
         function_name: str,
         output_type: str,
         type_name: str,
+        output_dir=None,
 ):
     """
     Generates C++ header code for state measurement Hessian functions
@@ -128,6 +130,7 @@ def create_and_write_state_measurement_hessian_code(
     saved_file_name = ControlDeploy.write_to_file(
         code_text, f"{function_name}.hpp")
 
+    move_generated_files(output_dir, [saved_file_name])
     return saved_file_name, SparseAvailable_list
 
 
@@ -189,7 +192,8 @@ class SQP_MatrixUtilityDeploy:
     @staticmethod
     def generate_cpp_code(
         cost_matrices: SQP_CostMatrices_NMPC,
-        file_name: str = None
+        file_name: str = None,
+        output_dir=None,
     ):
         """
         Generates C++ code for deploying SQP cost matrices
@@ -678,4 +682,5 @@ class SQP_MatrixUtilityDeploy:
 
         deployed_file_names.append(code_file_name_ext)
 
+        move_generated_files(output_dir, deployed_file_names)
         return deployed_file_names
